@@ -1,0 +1,66 @@
+[
+  {
+    "name": "rows",
+    "label": "Rows (bind to a record list)",
+    "description": "Array of plain row objects to reshape into scatter points. Typically bound to the output of a 'Look up records' data resource, e.g. @data.look_up_records.results. Each row supplies x, y and optional r/label/series via the field names below.",
+    "fieldType": "json"
+  },
+  {
+    "name": "xField",
+    "label": "X field",
+    "description": "Row field providing the numeric x value (the horizontal axis). For a Time x-axis, point this at a date field and turn on 'X is a date'.",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": ""
+  },
+  {
+    "name": "yField",
+    "label": "Y field",
+    "description": "Row field providing the numeric y value (the vertical axis).",
+    "fieldType": "string",
+    "mandatory": true,
+    "defaultValue": ""
+  },
+  {
+    "name": "rField",
+    "label": "R field (bubble size, optional)",
+    "description": "Row field providing the bubble radius value (the 3rd dimension). Leave blank for a plain scatter (no bubble sizing). Turn on the component's 'Points · Bubble sizing' to use it.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "seriesField",
+    "label": "Series field (optional split)",
+    "description": "Row field used to split rows into multiple colored series, e.g. 'assignment_group'. Blank = a single series.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "labelField",
+    "label": "Label field (point identity, optional)",
+    "description": "Row field used as each point's label (shown in the tooltip and returned in POINT_CLICKED). Defaults to the X field if blank.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "seriesName",
+    "label": "Series name (single-series)",
+    "description": "Name for the single series when no Series field is set. Default 'Series 1'.",
+    "fieldType": "string",
+    "defaultValue": ""
+  },
+  {
+    "name": "xIsDate",
+    "label": "X is a date",
+    "description": "When on, the X field value is passed through as a date string (for a Time x-axis). Set the component's 'Data · X-axis type' to Time to match.",
+    "fieldType": "boolean",
+    "defaultValue": false
+  },
+  {
+    "name": "colors",
+    "label": "Colors (JSON)",
+    "description": "Optional per-series colors: a JSON array [\"#2E93fA\",\"#66DA26\"] applied by order, or a map {\"Team A\":\"#2E93fA\"} keyed by series name.",
+    "fieldType": "string",
+    "defaultValue": ""
+  }
+]
