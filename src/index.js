@@ -1,1 +1,1 @@
-import './x-1295779-scatter-chart-uic';
+import "./x-2114311-scatter-chart-uic";

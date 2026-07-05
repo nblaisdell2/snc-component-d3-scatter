@@ -162,8 +162,15 @@ export function drawChart(container, props, dispatch) {
 	const showTrendLine = props.showTrendLine === true;
 	const trendLineColor = props.trendLineColor || '';
 
-	const showPointLabels = props.showPointLabels === true;
-	const pointLabelField = props.pointLabelField || 'label';
+	// reference line: a number, or 'avg'/'mean' to auto-draw the mean of the (visible) y data
+	const refColor = props.referenceLineColor || '#ef4444';
+	const refLabel = props.referenceLineLabel || '';
+
+	const showCrosshair = props.showCrosshair !== false;
+
+	const showLabels = props.showLabels === true;
+	const labelField = props.labelField || 'label';
+	const labelColor = props.labelColor || '';
 
 	const dropShadow = props.dropShadow === true;
 	const showGridlines = props.showGridlines !== false;
@@ -202,6 +209,10 @@ export function drawChart(container, props, dispatch) {
 	const yFmt = makeFmt(props.yAxisFormat);
 	const xNumFmt = makeFmt(props.xAxisFormat);
 	const tFmt = isBlank(props.xAxisFormat) ? null : timeFormat(props.xAxisFormat);
+	// tooltip date formatter for time-x values (independent of the axis tick format)
+	const dateFormatSpec = isBlank(props.dateFormat) ? '%b %-d, %Y' : props.dateFormat;
+	let fmtDate;
+	try { fmtDate = timeFormat(dateFormatSpec); } catch (e) { fmtDate = timeFormat('%b %-d, %Y'); }
 
 	const colorFor = (s, i) => (useSeriesColors && s && s.color ? s.color : effectivePalette[i % effectivePalette.length]);
 	const darker = (base) => { const c = color(base); return c ? c.darker(0.7).toString() : base; };
@@ -466,8 +477,23 @@ export function drawChart(container, props, dispatch) {
 		: null;
 	const hoverDots = plot.append('g').attr('class', 'sc-hoverdots').style('pointer-events', 'none');
 
+	// crosshair guide lines that track the hovered (nearest) point across the plot
+	const crosshair = showCrosshair ? plot.append('g').attr('class', 'sc-crosshair').style('pointer-events', 'none') : null;
+	const crosshairX = crosshair
+		? crosshair.append('line').attr('y1', 0).attr('y2', innerH)
+			.attr('stroke', axisColor).attr('stroke-width', 1).attr('stroke-dasharray', '3,3').style('opacity', 0)
+		: null;
+	const crosshairY = crosshair
+		? crosshair.append('line').attr('x1', 0).attr('x2', innerW)
+			.attr('stroke', axisColor).attr('stroke-width', 1).attr('stroke-dasharray', '3,3').style('opacity', 0)
+		: null;
+	const showCrosshairAt = (px, py) => {
+		if (crosshairX) crosshairX.attr('x1', px).attr('x2', px).style('opacity', 1);
+		if (crosshairY) crosshairY.attr('y1', py).attr('y2', py).style('opacity', 1);
+	};
+
 	const rawX = (d) => (xAxisType === 'time' ? d.xv.toISOString() : d.xv);
-	const fmtX = (d) => (xAxisType === 'time' ? (tFmt ? tFmt(d.xv) : timeFormat('%b %d, %Y')(d.xv)) : (isBlank(props.xAxisFormat) ? String(d.xv) : xNumFmt(d.xv)));
+	const fmtX = (d) => (xAxisType === 'time' ? fmtDate(d.xv) : (isBlank(props.xAxisFormat) ? String(d.xv) : xNumFmt(d.xv)));
 
 	const escapeHtml = (s) => String(s)
 		.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -514,6 +540,8 @@ export function drawChart(container, props, dispatch) {
 	};
 	const hideHover = () => {
 		hoverDots.selectAll('path').remove();
+		if (crosshairX) crosshairX.style('opacity', 0);
+		if (crosshairY) crosshairY.style('opacity', 0);
 		if (tooltipEl) tooltipEl.style('opacity', 0).style('display', 'none');
 		if (hoverDimOthers) seriesGroups.forEach((g) => g.style('opacity', 1));
 	};
@@ -544,6 +572,7 @@ export function drawChart(container, props, dispatch) {
 						.attr('fill', 'none').attr('stroke', col).attr('stroke-width', 2);
 				}
 				if (hoverDimOthers) seriesGroups.forEach((gg, gi) => gg.style('opacity', gi === si ? 1 : 0.25));
+				showCrosshairAt(pxOf(d), pyOf(d));
 				if (tooltipEl) { tooltipEl.html(renderTooltip(d, si)).style('display', 'block').style('opacity', 1); placeTooltip(event.clientX, event.clientY, pxOf(d), pyOf(d)); }
 				dispatch('POINT_HOVERED', { seriesName: nameOf(s), label: d.label, x: rawX(d), y: d.y });
 			})
@@ -559,18 +588,18 @@ export function drawChart(container, props, dispatch) {
 	});
 
 	// ----- point labels -----
-	if (showPointLabels) {
+	if (showLabels) {
 		series.forEach((s, si) => {
 			const lg = plot.append('g').attr('class', 'sc-point-labels').style('pointer-events', 'none');
 			lg.selectAll('text').data(pts[si]).join('text')
 				.attr('x', (d) => pxOf(d) + radiusOf(d) + 3)
 				.attr('y', (d) => pyOf(d))
 				.attr('dominant-baseline', 'middle')
-				.attr('fill', axisTextColor)
+				.attr('fill', labelColor || axisTextColor)
 				.style('font-size', `${labelFontSize}px`)
 				.style('font-family', fontFamily)
 				.style('opacity', animate ? 0 : 1)
-				.text((d) => { const v = d.raw ? d.raw[pointLabelField] : ''; return isBlank(v) ? d.label : String(v); });
+				.text((d) => { const v = d.raw ? d.raw[labelField] : ''; return isBlank(v) ? d.label : String(v); });
 		});
 	}
 
@@ -593,10 +622,45 @@ export function drawChart(container, props, dispatch) {
 			}
 		};
 		requestAnimationFrame(tick);
-		if (showPointLabels) {
+		if (showLabels) {
 			const labels = plot.selectAll('.sc-point-labels text');
 			labels.style('transition', `opacity 300ms ease ${Math.round((animationDuration + maxDelay) * 0.6)}ms`);
 			requestAnimationFrame(() => labels.style('opacity', 1));
+		}
+	}
+
+	// ----- reference line -----
+	// Horizontal threshold across the plot at the y pixel y(refValue). Drawn after the
+	// points/labels so it overlays them; reuses the y scale (a value outside the domain
+	// clamps to the axis edge). Value is a number, or 'avg'/'mean' for the mean of all y.
+	let refValue = null;
+	if (!isBlank(props.referenceLineValue)) {
+		const rs = String(props.referenceLineValue).trim().toLowerCase();
+		if (rs === 'avg' || rs === 'mean') {
+			let sum = 0;
+			let cnt = 0;
+			allPts.forEach((p) => { if (Number.isFinite(p.y)) { sum += p.y; cnt += 1; } });
+			refValue = cnt ? sum / cnt : null;
+		} else {
+			const n = num(props.referenceLineValue, NaN);
+			refValue = Number.isFinite(n) ? n : null;
+		}
+	}
+	if (refValue !== null && Number.isFinite(refValue)) {
+		const p = y(refValue);
+		const refG = plot.append('g').attr('class', 'sc-refline').style('pointer-events', 'none');
+		refG.append('line')
+			.attr('x1', 0).attr('y1', p).attr('x2', innerW).attr('y2', p)
+			.attr('stroke', refColor).attr('stroke-width', 1.5).attr('stroke-dasharray', '6,4');
+		if (refLabel) {
+			refG.append('text')
+				.attr('x', innerW - 4).attr('y', p - 4)
+				.attr('text-anchor', 'end')
+				.attr('fill', refColor)
+				.style('font-size', `${axisFontSize}px`)
+				.style('font-family', axisFontFamily)
+				.style('font-weight', '600')
+				.text(refLabel);
 		}
 	}
 

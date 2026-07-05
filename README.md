@@ -8,12 +8,12 @@ optional **bubble sizing** (a 3rd dimension encoded as point radius), quadrant /
 reference divider lines, per-series **least-squares trend lines**, point labels,
 jitter for dense clusters, and click/hover events you can hook.
 
-- **Component tag:** `x-1295779-scatter-chart-uic`
-- **Scope:** `x_1295779_scat_0`
+- **Component tag:** `x-2114311-scatter-chart-uic`
+- **Scope:** `x_2114311_scat_0`
 - **Renderer:** Seismic (`@servicenow/ui-renderer-snabbdom`) + D3 v7
 
 > **Sibling of the D3 Line / Column charts.** This component shares the family's
-> vendor prefix (`x_1295779`). But its data shape is **different** — see
+> vendor prefix (`x_2114311`). But its data shape is **different** — see
 > [Data shape — how it differs from the line/column chart](#data-shape--how-it-differs-from-the-linecolumn-chart).
 
 ---
@@ -21,7 +21,7 @@ jitter for dense clusters, and click/hover events you can hook.
 ## Project layout
 
 ```
-src/x-1295779-scatter-chart-uic/
+src/x-2114311-scatter-chart-uic/
 ├── index.js        # createCustomElement: properties, view (stable container), lifecycle handlers
 ├── chart.js        # drawChart(container, props, dispatch) — the D3 rendering
 ├── sampleData.js   # SAMPLE_SERIES fallback so it renders on drop
@@ -66,7 +66,7 @@ snc ui-component deploy
 ```
 
 After deploying, open **UI Builder -> add component -> "D3 Scatter Chart"**
-(category *Primitives*). Bind `series` to a data resource (or leave it empty to
+(category _Primitives_). Bind `series` to a data resource (or leave it empty to
 show sample data), tune the look-and-feel in the property panel, and wire the
 events under the component's **Events** section.
 
@@ -80,8 +80,14 @@ This is the key difference in the family. **Line and column charts** plot one
 ```jsonc
 // LINE / COLUMN chart series (one categorical axis + one value axis)
 [
-  { "name": "Submitted", "color": "#2E93fA",
-    "data": [ { "label": "Jan", "value": 44 }, { "label": "Feb", "value": 55 } ] }
+  {
+    "name": "Submitted",
+    "color": "#2E93fA",
+    "data": [
+      { "label": "Jan", "value": 44 },
+      { "label": "Feb", "value": 55 },
+    ],
+  },
 ]
 ```
 
@@ -92,26 +98,30 @@ optional `label` (the point identity):
 ```jsonc
 // SCATTER / BUBBLE chart series (BOTH axes continuous + optional r/label)
 [
-  { "name": "Team A", "color": "#2E93fA",
+  {
+    "name": "Team A",
+    "color": "#2E93fA",
     "data": [
-      { "x": 12, "y": 44, "r": 5,  "label": "INC0012" },
-      { "x": 25, "y": 61, "r": 14, "label": "INC0025" }
-    ] }
+      { "x": 12, "y": 44, "r": 5, "label": "INC0012" },
+      { "x": 25, "y": 61, "r": 14, "label": "INC0025" },
+    ],
+  },
 ]
 ```
 
-| | Line / Column point | Scatter / Bubble point |
-|---|---|---|
-| Axes | 1 category (`label`) + 1 value (`value`) | **2 continuous** (`x`, `y`) |
-| 3rd dimension | — | optional `r` (bubble radius value) |
-| Point identity | the `label` (also the x position) | optional `label` (tooltip + click only) |
-| X spacing | evenly-spaced categories | true proportional / time spacing |
+|                | Line / Column point                      | Scatter / Bubble point                  |
+| -------------- | ---------------------------------------- | --------------------------------------- |
+| Axes           | 1 category (`label`) + 1 value (`value`) | **2 continuous** (`x`, `y`)             |
+| 3rd dimension  | —                                        | optional `r` (bubble radius value)      |
+| Point identity | the `label` (also the x position)        | optional `label` (tooltip + click only) |
+| X spacing      | evenly-spaced categories                 | true proportional / time spacing        |
 
 Notes:
+
 - `x` and `y` are **numeric**. When **Data · X-axis type** is **Time**, `x` may be
   an ISO date string (e.g. `"2025-01-01"`) or an epoch-ms number.
 - `r` is optional. It is only used when **Points · Bubble sizing** is on, where it
-  is mapped through a size scale (square-root by default so bubble *area* is
+  is mapped through a size scale (square-root by default so bubble _area_ is
   proportional to `r`).
 - `label` is optional; it appears in the tooltip and is returned by
   `POINT_CLICKED` / `POINT_HOVERED`.
@@ -128,7 +138,7 @@ scatter chart has its **own** Script Include — it does not reuse the line/colu
 
 You rarely want to hand-write `series`. The recommended pattern turns real table
 data into scatter `series` JSON **on the server** and binds it straight to
-*Data · Series data*. All transform logic lives in a reusable **Script Include**
+_Data · Series data_. All transform logic lives in a reusable **Script Include**
 (`server/D3ScatterData.js`); a **Transform data resource** calls it and exposes
 its output to UI Builder.
 
@@ -162,137 +172,137 @@ All properties are configured in the UI Builder panel. Labels are section-prefix
 
 ### Data
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Series data | `series` | sample data | `[ { name, color?, data:[ { x, y, r?, label? } ] } ]`. |
-| X-axis type | `xAxisType` | `Linear` | **Linear** (numeric x) or **Time** (date x). |
+| Property    | `name`      | Default     | Description                                            |
+| ----------- | ----------- | ----------- | ------------------------------------------------------ |
+| Series data | `series`    | sample data | `[ { name, color?, data:[ { x, y, r?, label? } ] } ]`. |
+| X-axis type | `xAxisType` | `Linear`    | **Linear** (numeric x) or **Time** (date x).           |
 
 ### Header & border
 
-| Property | `name` | Default |
-|---|---|---|
-| Title | `chartTitle` | `Effort vs. Impact` |
-| Title font size / color | `titleFontSize` / `titleColor` | `18` / `#374151` |
-| Width | `componentWidth` | `50%` |
-| Padding | `componentPadding` | `12px` |
-| Background color | `backgroundColor` | `transparent` |
-| Border color / width / radius | `borderColor` / `borderWidth` / `borderRadius` | blank / `0` / `0` |
+| Property                      | `name`                                         | Default             |
+| ----------------------------- | ---------------------------------------------- | ------------------- |
+| Title                         | `chartTitle`                                   | `Effort vs. Impact` |
+| Title font size / color       | `titleFontSize` / `titleColor`                 | `18` / `#374151`    |
+| Width                         | `componentWidth`                               | `50%`               |
+| Padding                       | `componentPadding`                             | `12px`              |
+| Background color              | `backgroundColor`                              | `transparent`       |
+| Border color / width / radius | `borderColor` / `borderWidth` / `borderRadius` | blank / `0` / `0`   |
 
 ### Display
 
-| Property | `name` | Default |
-|---|---|---|
-| Chart height (px) | `chartHeight` | `360` |
-| Base font family | `fontFamily` | blank (inherit) |
-| Drop shadow / color / blur | `dropShadow` / `shadowColor` / `shadowBlur` | `false` / `rgba(0,0,0,0.25)` / `4` |
-| Hover highlight | `hoverHighlight` | `true` |
-| Hover color | `hoverColor` | blank (auto-brighten) |
-| Dim others on hover | `hoverDimOthers` | `false` |
-| Animate | `animate` | `true` (points scale in) |
-| Animation duration / easing / stagger | `animationDuration` / `animationEasing` / `animationStagger` | `800` / `cubicOut` / `0` |
+| Property                              | `name`                                                       | Default                            |
+| ------------------------------------- | ------------------------------------------------------------ | ---------------------------------- |
+| Chart height (px)                     | `chartHeight`                                                | `360`                              |
+| Base font family                      | `fontFamily`                                                 | blank (inherit)                    |
+| Drop shadow / color / blur            | `dropShadow` / `shadowColor` / `shadowBlur`                  | `false` / `rgba(0,0,0,0.25)` / `4` |
+| Hover highlight                       | `hoverHighlight`                                             | `true`                             |
+| Hover color                           | `hoverColor`                                                 | blank (auto-brighten)              |
+| Dim others on hover                   | `hoverDimOthers`                                             | `false`                            |
+| Animate                               | `animate`                                                    | `true` (points scale in)           |
+| Animation duration / easing / stagger | `animationDuration` / `animationEasing` / `animationStagger` | `800` / `cubicOut` / `0`           |
 
 ### Points
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Shape | `pointShape` | `Circle` | Circle / Square / Diamond / Triangle. |
-| Base size (radius px) | `pointSize` | `6` | Radius when bubble sizing is off. |
-| Fill opacity | `pointOpacity` | `0.8` | Lower helps dense overlapping points. |
-| Outline width / color | `pointStrokeWidth` / `pointStrokeColor` | `1` / blank (darker fill) | |
-| Bubble sizing (use `r`) | `bubbleSizing` | `false` | Map `r` to radius (bubble chart). |
-| Bubble min / max radius | `bubbleMinRadius` / `bubbleMaxRadius` | `4` / `28` | |
-| Bubble scale | `bubbleScaleType` | `Square root` | Sqrt (area-true) or Linear. |
-| Jitter (px) | `jitter` | `0` | Random spread for dense clusters. |
+| Property                | `name`                                  | Default                   | Description                           |
+| ----------------------- | --------------------------------------- | ------------------------- | ------------------------------------- |
+| Shape                   | `pointShape`                            | `Circle`                  | Circle / Square / Diamond / Triangle. |
+| Base size (radius px)   | `pointSize`                             | `6`                       | Radius when bubble sizing is off.     |
+| Fill opacity            | `pointOpacity`                          | `0.8`                     | Lower helps dense overlapping points. |
+| Outline width / color   | `pointStrokeWidth` / `pointStrokeColor` | `1` / blank (darker fill) |                                       |
+| Bubble sizing (use `r`) | `bubbleSizing`                          | `false`                   | Map `r` to radius (bubble chart).     |
+| Bubble min / max radius | `bubbleMinRadius` / `bubbleMaxRadius`   | `4` / `28`                |                                       |
+| Bubble scale            | `bubbleScaleType`                       | `Square root`             | Sqrt (area-true) or Linear.           |
+| Jitter (px)             | `jitter`                                | `0`                       | Random spread for dense clusters.     |
 
 ### Colors
 
-| Property | `name` | Default |
-|---|---|---|
-| Use per-series colors | `useSeriesColors` | `true` |
-| Color scheme | `colorScheme` | `Custom` (+ Category10/Tableau10/Set2/Set3/Paired/Dark2/Pastel1/Accent) |
-| Color palette | `colorPalette` | `["#2E93fA","#66DA26","#546E7A","#E91E63","#FF9800","#9C27B0"]` |
+| Property              | `name`            | Default                                                                 |
+| --------------------- | ----------------- | ----------------------------------------------------------------------- |
+| Use per-series colors | `useSeriesColors` | `true`                                                                  |
+| Color scheme          | `colorScheme`     | `Custom` (+ Category10/Tableau10/Set2/Set3/Paired/Dark2/Pastel1/Accent) |
+| Color palette         | `colorPalette`    | `["#2E93fA","#66DA26","#546E7A","#E91E63","#FF9800","#9C27B0"]`         |
 
 ### X-axis
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Title | `xAxisLabel` | blank | |
-| Tick format | `xAxisFormat` | blank | d3-format (linear) or d3-time-format (time). |
-| Scale type | `xScaleType` | `Linear` | Linear / Log / Sqrt (ignored for Time). |
-| Minimum / Maximum | `xMin` / `xMax` | automatic | |
-| Tick count | `xTickCount` | `6` | |
-| Show gridlines | `showXGridlines` | `true` | Vertical gridlines. |
+| Property          | `name`           | Default   | Description                                  |
+| ----------------- | ---------------- | --------- | -------------------------------------------- |
+| Title             | `xAxisLabel`     | blank     |                                              |
+| Tick format       | `xAxisFormat`    | blank     | d3-format (linear) or d3-time-format (time). |
+| Scale type        | `xScaleType`     | `Linear`  | Linear / Log / Sqrt (ignored for Time).      |
+| Minimum / Maximum | `xMin` / `xMax`  | automatic |                                              |
+| Tick count        | `xTickCount`     | `6`       |                                              |
+| Show gridlines    | `showXGridlines` | `true`    | Vertical gridlines.                          |
 
 ### Y-axis
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Title | `yAxisLabel` | blank | |
-| Scale type | `yScaleType` | `Linear` | Linear / Log / Sqrt. |
-| Minimum / Maximum | `yMin` / `yMax` | automatic | |
-| Tick count | `yTickCount` | `5` | |
-| Label format | `yAxisFormat` | blank | d3-format for y tick labels. |
-| Show gridlines / color | `showGridlines` / `gridColor` | `true` / `#e5e7eb` | Horizontal gridlines. |
+| Property               | `name`                        | Default            | Description                  |
+| ---------------------- | ----------------------------- | ------------------ | ---------------------------- |
+| Title                  | `yAxisLabel`                  | blank              |                              |
+| Scale type             | `yScaleType`                  | `Linear`           | Linear / Log / Sqrt.         |
+| Minimum / Maximum      | `yMin` / `yMax`               | automatic          |                              |
+| Tick count             | `yTickCount`                  | `5`                |                              |
+| Label format           | `yAxisFormat`                 | blank              | d3-format for y tick labels. |
+| Show gridlines / color | `showGridlines` / `gridColor` | `true` / `#e5e7eb` | Horizontal gridlines.        |
 
 ### Axes (shared)
 
-| Property | `name` | Default |
-|---|---|---|
-| Line color | `axisColor` | `#6b7280` |
-| Text color | `axisTextColor` | `#6b7280` |
+| Property           | `name`                            | Default      |
+| ------------------ | --------------------------------- | ------------ |
+| Line color         | `axisColor`                       | `#6b7280`    |
+| Text color         | `axisTextColor`                   | `#6b7280`    |
 | Font size / family | `axisFontSize` / `axisFontFamily` | `12` / blank |
 
 ### Trend line
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show trend line | `showTrendLine` | `false` | Per-series least-squares regression line. |
-| Color | `trendLineColor` | blank | Blank = each series' own color. |
+| Property        | `name`           | Default | Description                               |
+| --------------- | ---------------- | ------- | ----------------------------------------- |
+| Show trend line | `showTrendLine`  | `false` | Per-series least-squares regression line. |
+| Color           | `trendLineColor` | blank   | Blank = each series' own color.           |
 
 ### Quadrant
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Vertical divider (x) | `quadrantX` | blank | A number, or `avg`/`mean`. Blank = off. |
-| Horizontal divider (y) | `quadrantY` | blank | A number, or `avg`/`mean`. Blank = off. |
-| Divider color | `quadrantColor` | `#9ca3af` | |
+| Property               | `name`          | Default   | Description                             |
+| ---------------------- | --------------- | --------- | --------------------------------------- |
+| Vertical divider (x)   | `quadrantX`     | blank     | A number, or `avg`/`mean`. Blank = off. |
+| Horizontal divider (y) | `quadrantY`     | blank     | A number, or `avg`/`mean`. Blank = off. |
+| Divider color          | `quadrantColor` | `#9ca3af` |                                         |
 
 ### Legend
 
-| Property | `name` | Default |
-|---|---|---|
-| Show legend | `showLegend` | `true` |
-| Position | `legendPosition` | `Bottom` (Top / Right / Bottom) |
-| Font size | `legendFontSize` | `12` |
-| Clickable to toggle series | `legendInteractive` | `false` |
+| Property                   | `name`              | Default                         |
+| -------------------------- | ------------------- | ------------------------------- |
+| Show legend                | `showLegend`        | `true`                          |
+| Position                   | `legendPosition`    | `Bottom` (Top / Right / Bottom) |
+| Font size                  | `legendFontSize`    | `12`                            |
+| Clickable to toggle series | `legendInteractive` | `false`                         |
 
 ### Data label
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show point labels | `showPointLabels` | `false` | Text next to each point. |
-| Label field | `pointLabelField` | `label` | Which point key supplies the text. |
-| Font size | `labelFontSize` | `11` | |
+| Property    | `name`          | Default | Description                        |
+| ----------- | --------------- | ------- | ---------------------------------- |
+| Show labels | `showLabels`    | `false` | Text next to each point.           |
+| Label field | `labelField`    | `label` | Which point key supplies the text. |
+| Font size   | `labelFontSize` | `11`    |                                    |
 
 ### Tooltip
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show tooltip | `showTooltip` | `true` | |
-| Template | `tooltipTemplate` | `<strong>{label}</strong>…` | Tokens: `{label}`, `{x}`, `{y}`, `{r}`, `{formattedX}`, `{formattedY}`, `{seriesName}`, `{seriesIndex}`, `{pointIndex}`, `{swatch}`, `{color}`, plus any custom point key. Interpolated values are HTML-escaped. |
-| Follow cursor | `tooltipFollowCursor` | `true` | |
-| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff` | |
-| Font size | `tooltipFontSize` | `12` | |
+| Property                | `name`                                   | Default                           | Description                                                                                                                                                                                                      |
+| ----------------------- | ---------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Show tooltip            | `showTooltip`                            | `true`                            |                                                                                                                                                                                                                  |
+| Template                | `tooltipTemplate`                        | `<strong>{label}</strong>…`       | Tokens: `{label}`, `{x}`, `{y}`, `{r}`, `{formattedX}`, `{formattedY}`, `{seriesName}`, `{seriesIndex}`, `{pointIndex}`, `{swatch}`, `{color}`, plus any custom point key. Interpolated values are HTML-escaped. |
+| Follow cursor           | `tooltipFollowCursor`                    | `true`                            |                                                                                                                                                                                                                  |
+| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff` |                                                                                                                                                                                                                  |
+| Font size               | `tooltipFontSize`                        | `12`                              |                                                                                                                                                                                                                  |
 
 ---
 
 ## Events (actions)
 
-| Action | When | Payload |
-|---|---|---|
-| `CHART_CLICKED` | Click anywhere on the chart (not a point) | `seriesCount`, `pointCount` |
-| `POINT_CLICKED` | Click a data point (drill-in) | `seriesName`, `label`, `x`, `y`, `r`, `seriesIndex`, `pointIndex` |
-| `POINT_HOVERED` | Hover a data point | `seriesName`, `label`, `x`, `y` |
+| Action          | When                                      | Payload                                                           |
+| --------------- | ----------------------------------------- | ----------------------------------------------------------------- |
+| `CHART_CLICKED` | Click anywhere on the chart (not a point) | `seriesCount`, `pointCount`                                       |
+| `POINT_CLICKED` | Click a data point (drill-in)             | `seriesName`, `label`, `x`, `y`, `r`, `seriesIndex`, `pointIndex` |
+| `POINT_HOVERED` | Hover a data point                        | `seriesName`, `label`, `x`, `y`                                   |
 
 In UI Builder, add an event handler on (for example) `POINT_CLICKED` to navigate,
 open a record, or set a page parameter using the payload of the clicked point.
@@ -304,7 +314,7 @@ open a record, or set a page parameter using the payload of the clicked point.
 `chart.js` imports only d3 submodules, so it can be bundled and run headless:
 
 ```bash
-node scripts/verify_chart.mjs --chart src/x-1295779-scatter-chart-uic/chart.js
+node scripts/verify_chart.mjs --chart src/x-2114311-scatter-chart-uic/chart.js
 ```
 
 The harness esbuild-bundles the renderer with real d3, runs `drawChart` in jsdom

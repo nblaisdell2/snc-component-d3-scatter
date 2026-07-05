@@ -10,8 +10,8 @@ of the **D3 Line Chart** and **D3 Column Chart** components and was built to mir
 their architecture and conventions — but with a different, two-continuous-axis
 data shape.
 
-- Component tag: `x-1295779-scatter-chart-uic`  ·  Scope: `x_1295779_scat_0` (scopeName must be ≤ 18 chars)
-- Vendor prefix `x_1295779` is shared with the line/column charts.
+- Component tag: `x-2114311-scatter-chart-uic` · Scope: `x_2114311_scat_0` (scopeName must be ≤ 18 chars)
+- Vendor prefix `x_2114311` is shared with the line/column charts.
 - CSS class prefix: `sc-` (e.g. `.sc-root`, `.sc-svg`, `.sc-tooltip`, `.sc-point`).
 
 ## Architecture (important conventions)
@@ -19,7 +19,7 @@ data shape.
 - **Seismic + D3 split.** The snabbdom `view` renders only a single stable
   `<div class="sc-root">`. D3 owns the SVG imperatively.
   `drawChart(container, props, dispatch)` in
-  `src/x-1295779-scatter-chart-uic/chart.js` fully re-renders on every property
+  `src/x-2114311-scatter-chart-uic/chart.js` fully re-renders on every property
   change. Never mix snabbdom virtual DOM with D3 mutation on the same nodes.
 - **Lifecycle** (`index.js`): redraw on `COMPONENT_RENDERED` and
   `COMPONENT_PROPERTY_CHANGED`; a `ResizeObserver` (wired in
@@ -27,7 +27,7 @@ data shape.
   the scale-in isn't snapped to its end state. State stashed on the host uses
   `_sc*` keys (`host._scLast`, `host._scWidth`, `host._scResizeObserver`).
 - **D3 imports must be NAMED submodule imports** (`import { select } from
-  'd3-selection'`), not `import * as d3`. The ServiceNow prod build tree-shakes a
+'d3-selection'`), not `import * as d3`. The ServiceNow prod build tree-shakes a
   passed-around namespace object and would strip methods. Only the `d3`
   meta-package is a dependency; submodules resolve through it. Submodules used:
   `d3-selection`, `d3-scale`, `d3-scale-chromatic`, `d3-axis`, `d3-format`,
@@ -43,14 +43,14 @@ data shape.
 
 ## Files
 
-- `src/x-1295779-scatter-chart-uic/index.js` — `createCustomElement`: property
+- `src/x-2114311-scatter-chart-uic/index.js` — `createCustomElement`: property
   defaults + lifecycle.
-- `src/x-1295779-scatter-chart-uic/chart.js` — the D3 renderer (the bulk of the
+- `src/x-2114311-scatter-chart-uic/chart.js` — the D3 renderer (the bulk of the
   logic): scales (linear/log/sqrt/time on both axes), bubble size scale, jitter,
   trend lines (least-squares), quadrant dividers, points, labels, tooltip, legend.
-- `src/x-1295779-scatter-chart-uic/sampleData.js` — `SAMPLE_SERIES` fallback
+- `src/x-2114311-scatter-chart-uic/sampleData.js` — `SAMPLE_SERIES` fallback
   (x/y/r points).
-- `src/x-1295779-scatter-chart-uic/styles.scss` — host/container/tooltip styles.
+- `src/x-2114311-scatter-chart-uic/styles.scss` — host/container/tooltip styles.
 - `now-ui.json` — UI Builder manifest: every property (section-prefixed labels) +
   the `CHART_CLICKED` / `POINT_CLICKED` / `POINT_HOVERED` actions. **Keep this in
   sync with the `properties` block in `index.js` and the prop reads in
@@ -83,6 +83,7 @@ snc ui-component develop --open          # local hot-reload harness (example/ele
 snc ui-component generate-update-set --offline
 snc ui-component deploy                   # push to the connected instance
 ```
+
 Requires the `snc` CLI (`npm i -g @servicenow/cli`) + a configured profile
 (`snc configure profile set`). The CLI needs a real instance connection; it can't
 run in a sandbox without one.
@@ -92,7 +93,7 @@ run in a sandbox without one.
 `chart.js` imports only d3 submodules, so it can be bundled and run headless:
 
 ```bash
-node scripts/verify_chart.mjs --chart src/x-1295779-scatter-chart-uic/chart.js
+node scripts/verify_chart.mjs --chart src/x-2114311-scatter-chart-uic/chart.js
 ```
 
 It esbuild-bundles `chart.js` with real d3 (`nodePaths` -> the temp

@@ -2,7 +2,7 @@
  * D3ScatterData — Script Include (global, accessible from all application scopes)
  * ---------------------------------------------------------------------------
  * Reusable transform that turns platform data into the JSON shape expected by
- * the x-1295779-scatter-chart-uic component's "Data · Series data" property:
+ * the x-2114311-scatter-chart-uic component's "Data · Series data" property:
  *
  *   [ { name: "<series>", color?: "#hex",
  *       data: [ { x, y, r?, label? }, ... ] }, ... ]
@@ -29,7 +29,6 @@
  */
 var D3ScatterData = Class.create();
 D3ScatterData.prototype = {
-
 	initialize: function () {},
 
 	/**
@@ -56,8 +55,8 @@ D3ScatterData.prototype = {
 		var rField = this._str(cfg.rField);
 		var seriesField = this._str(cfg.seriesField);
 		var labelField = this._str(cfg.labelField) || xField;
-		var defaultSeriesName = this._str(cfg.seriesName) || 'Series 1';
-		var xIsDate = cfg.xIsDate === true || cfg.xIsDate === 'true';
+		var defaultSeriesName = this._str(cfg.seriesName) || "Series 1";
+		var xIsDate = cfg.xIsDate === true || cfg.xIsDate === "true";
 
 		var seriesOrder = [];
 		var seriesSeen = {};
@@ -83,13 +82,18 @@ D3ScatterData.prototype = {
 			}
 			if (labelField) {
 				var lbl = this._readField(row, labelField);
-				if (lbl !== '' && lbl !== null && lbl !== undefined) {
-					point.label = '' + lbl;
+				if (lbl !== "" && lbl !== null && lbl !== undefined) {
+					point.label = "" + lbl;
 				}
 			}
 
-			var sLabel = seriesField ? this._readField(row, seriesField) : defaultSeriesName;
-			sLabel = this._blank(sLabel) === '(empty)' ? defaultSeriesName : this._blank(sLabel);
+			var sLabel = seriesField
+				? this._readField(row, seriesField)
+				: defaultSeriesName;
+			sLabel =
+				this._blank(sLabel) === "(empty)"
+					? defaultSeriesName
+					: this._blank(sLabel);
 			if (!seriesSeen[sLabel]) {
 				seriesSeen[sLabel] = true;
 				seriesOrder.push(sLabel);
@@ -131,17 +135,24 @@ D3ScatterData.prototype = {
 			return [];
 		}
 		var seriesField = this._str(cfg.seriesField);
-		var xMetric = (this._str(cfg.xMetric) || 'count').toLowerCase();
-		var yMetric = (this._str(cfg.yMetric) || 'avg').toLowerCase();
-		var rMetric = (this._str(cfg.rMetric) || '').toLowerCase();
+		var xMetric = (this._str(cfg.xMetric) || "count").toLowerCase();
+		var yMetric = (this._str(cfg.yMetric) || "avg").toLowerCase();
+		var rMetric = (this._str(cfg.rMetric) || "").toLowerCase();
 		var xField = this._str(cfg.xField);
 		var yField = this._str(cfg.yField);
 		var rField = this._str(cfg.rField);
-		var useDisplay = cfg.useDisplayValue !== false && cfg.useDisplayValue !== 'false';
+		var useDisplay =
+			cfg.useDisplayValue !== false && cfg.useDisplayValue !== "false";
 
-		if (xMetric !== 'count' && !xField) { return []; }
-		if (yMetric !== 'count' && !yField) { return []; }
-		if (rMetric && rMetric !== 'count' && !rField) { rMetric = ''; }
+		if (xMetric !== "count" && !xField) {
+			return [];
+		}
+		if (yMetric !== "count" && !yField) {
+			return [];
+		}
+		if (rMetric && rMetric !== "count" && !rField) {
+			rMetric = "";
+		}
 
 		var ga = new GlideAggregate(table);
 		if (this._str(cfg.filter)) {
@@ -159,21 +170,23 @@ D3ScatterData.prototype = {
 		ga.orderBy(groupField);
 		ga.query();
 
-		var defaultSeriesName = this._str(cfg.seriesName) || 'Series 1';
+		var defaultSeriesName = this._str(cfg.seriesName) || "Series 1";
 		var seriesOrder = [];
 		var seriesSeen = {};
 		var buckets = {};
 
 		while (ga.next()) {
-			var label = useDisplay ? ga.getDisplayValue(groupField) : ga.getValue(groupField);
+			var label = useDisplay
+				? ga.getDisplayValue(groupField)
+				: ga.getValue(groupField);
 			var xVal = this._getMetric(ga, xMetric, xField);
 			var yVal = this._getMetric(ga, yMetric, yField);
 			if (isNaN(xVal) || isNaN(yVal)) {
 				continue;
 			}
 			var point = { x: xVal, y: yVal };
-			if (label !== '' && label !== null && label !== undefined) {
-				point.label = '' + label;
+			if (label !== "" && label !== null && label !== undefined) {
+				point.label = "" + label;
 			}
 			if (rMetric) {
 				var rVal = this._getMetric(ga, rMetric, rField);
@@ -184,9 +197,14 @@ D3ScatterData.prototype = {
 
 			var sLabel = defaultSeriesName;
 			if (seriesField) {
-				sLabel = useDisplay ? ga.getDisplayValue(seriesField) : ga.getValue(seriesField);
+				sLabel = useDisplay
+					? ga.getDisplayValue(seriesField)
+					: ga.getValue(seriesField);
 			}
-			sLabel = this._blank(sLabel) === '(empty)' ? defaultSeriesName : this._blank(sLabel);
+			sLabel =
+				this._blank(sLabel) === "(empty)"
+					? defaultSeriesName
+					: this._blank(sLabel);
 			if (!seriesSeen[sLabel]) {
 				seriesSeen[sLabel] = true;
 				seriesOrder.push(sLabel);
@@ -201,8 +219,8 @@ D3ScatterData.prototype = {
 	// ----- internals -------------------------------------------------------
 
 	_addMetric: function (ga, metric, field) {
-		if (metric === 'count') {
-			ga.addAggregate('COUNT');
+		if (metric === "count") {
+			ga.addAggregate("COUNT");
 		} else {
 			ga.addAggregate(metric.toUpperCase(), field);
 		}
@@ -210,8 +228,8 @@ D3ScatterData.prototype = {
 
 	_getMetric: function (ga, metric, field) {
 		var v;
-		if (metric === 'count') {
-			v = parseInt(ga.getAggregate('COUNT'), 10);
+		if (metric === "count") {
+			v = parseInt(ga.getAggregate("COUNT"), 10);
 		} else {
 			v = parseFloat(ga.getAggregate(metric.toUpperCase(), field));
 		}
@@ -234,72 +252,94 @@ D3ScatterData.prototype = {
 	},
 
 	_numOrNull: function (raw) {
-		if (raw === undefined || raw === null || raw === '') { return null; }
+		if (raw === undefined || raw === null || raw === "") {
+			return null;
+		}
 		var n = parseFloat(raw);
 		return isNaN(n) ? null : n;
 	},
 
 	_dateStr: function (raw) {
-		if (raw === undefined || raw === null || raw === '') { return null; }
+		if (raw === undefined || raw === null || raw === "") {
+			return null;
+		}
 		// pass through a date string; the component parses ISO/date strings.
 		// GlideDateTime-ish strings ("2025-01-01 00:00:00") parse fine client-side.
-		return '' + raw;
+		return "" + raw;
 	},
 
 	_parseColors: function (colors) {
-		if (!colors) { return null; }
-		if (typeof colors === 'string') {
-			var s = colors.replace(/^\s+|\s+$/g, '');
-			if (!s) { return null; }
+		if (!colors) {
+			return null;
+		}
+		if (typeof colors === "string") {
+			var s = colors.replace(/^\s+|\s+$/g, "");
+			if (!s) {
+				return null;
+			}
 			try {
 				colors = JSON.parse(s);
 			} catch (e) {
-				colors = s.split(',');
+				colors = s.split(",");
 				for (var i = 0; i < colors.length; i++) {
-					colors[i] = colors[i].replace(/^\s+|\s+$/g, '');
+					colors[i] = colors[i].replace(/^\s+|\s+$/g, "");
 				}
 			}
 		}
-		if (Object.prototype.toString.call(colors) === '[object Array]') {
-			return { type: 'array', value: colors };
+		if (Object.prototype.toString.call(colors) === "[object Array]") {
+			return { type: "array", value: colors };
 		}
-		if (typeof colors === 'object') {
-			return { type: 'map', value: colors };
+		if (typeof colors === "object") {
+			return { type: "map", value: colors };
 		}
 		return null;
 	},
 
 	_colorFor: function (parsed, label, index) {
-		if (!parsed) { return null; }
-		if (parsed.type === 'array') {
-			if (!parsed.value.length) { return null; }
+		if (!parsed) {
+			return null;
+		}
+		if (parsed.type === "array") {
+			if (!parsed.value.length) {
+				return null;
+			}
 			return parsed.value[index % parsed.value.length];
 		}
-		if (parsed.type === 'map') {
+		if (parsed.type === "map") {
 			return parsed.value[label] || null;
 		}
 		return null;
 	},
 
 	_readField: function (obj, field) {
-		if (!field) { return ''; }
-		var v = obj[field];
-		if (v && typeof v === 'object') {
-			if (typeof v.getDisplayValue === 'function') { return v.getDisplayValue(); }
-			if (v.displayValue !== undefined) { return v.displayValue; }
-			if (v.value !== undefined) { return v.value; }
+		if (!field) {
+			return "";
 		}
-		return (v === undefined || v === null) ? '' : v;
+		var v = obj[field];
+		if (v && typeof v === "object") {
+			if (typeof v.getDisplayValue === "function") {
+				return v.getDisplayValue();
+			}
+			if (v.displayValue !== undefined) {
+				return v.displayValue;
+			}
+			if (v.value !== undefined) {
+				return v.value;
+			}
+		}
+		return v === undefined || v === null ? "" : v;
 	},
 
 	_str: function (v) {
-		return (v === undefined || v === null) ? '' : ('' + v).replace(/^\s+|\s+$/g, '');
+		return v === undefined || v === null
+			? ""
+			: ("" + v).replace(/^\s+|\s+$/g, "");
 	},
 
 	_blank: function (v) {
-		var s = (v === undefined || v === null) ? '' : ('' + v);
-		return s === '' ? '(empty)' : s;
+		var s = v === undefined || v === null ? "" : "" + v;
+		return s === "" ? "(empty)" : s;
 	},
 
-	type: 'D3ScatterData'
+	type: "D3ScatterData",
 };

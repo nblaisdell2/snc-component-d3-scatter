@@ -1,12 +1,9 @@
 {
   "components": {
-    "x-1295779-scatter-chart-uic": {
+    "x-2114311-scatter-chart-uic": {
       "innerComponents": [],
       "uiBuilder": {
-        "associatedTypes": [
-          "global.core",
-          "global.landing-page"
-        ],
+        "associatedTypes": ["global.core", "global.landing-page"],
         "label": "D3 Scatter Chart",
         "tileIcon": "./tile-icon/generic-tile-icon.svg",
         "description": "A configurable, multi-series scatter / bubble chart rendered with D3.js. Both axes are continuous (numeric or time), with optional bubble sizing (a 3rd dimension via point radius), quadrant/reference lines, per-series trend lines, point labels and jitter. Restyle it entirely from the property panel and hook into click/hover events.",
@@ -267,7 +264,10 @@
           "typeMetadata": {
             "variant": "dropdown",
             "choices": [
-              { "label": "Square root (area-true, recommended)", "value": "sqrt" },
+              {
+                "label": "Square root (area-true, recommended)",
+                "value": "sqrt"
+              },
               { "label": "Linear", "value": "linear" }
             ]
           }
@@ -494,6 +494,27 @@
           "defaultValue": "#9ca3af"
         },
         {
+          "name": "referenceLineValue",
+          "label": "Reference line · Value",
+          "description": "Draw a threshold line across the plot at this value. Enter a number, or 'avg' (or 'mean') to auto-draw the average of the data. Blank = no line.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "referenceLineColor",
+          "label": "Reference line · Color",
+          "description": "Color of the reference line and its label.",
+          "fieldType": "string",
+          "defaultValue": "#ef4444"
+        },
+        {
+          "name": "referenceLineLabel",
+          "label": "Reference line · Label",
+          "description": "Optional caption drawn at the end of the reference line.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
           "name": "showLegend",
           "label": "Legend · Show legend",
           "description": "Show a legend of series names with color swatches.",
@@ -530,18 +551,25 @@
           "defaultValue": false
         },
         {
-          "name": "showPointLabels",
-          "label": "Data label · Show point labels",
-          "description": "Draw a text label next to each point (using the Label field).",
+          "name": "showLabels",
+          "label": "Labels · Show region labels",
+          "description": "Draw a label at each region's centroid. Labels on regions too small to fit text are skipped automatically.",
           "fieldType": "boolean",
           "defaultValue": false
         },
         {
-          "name": "pointLabelField",
-          "label": "Data label · Label field",
-          "description": "Which key on each data point supplies the point label text. Default 'label'.",
+          "name": "labelField",
+          "label": "Labels · Field",
+          "description": "Which feature property to use as the label text (default \"name\").",
           "fieldType": "string",
           "defaultValue": "label"
+        },
+        {
+          "name": "labelColor",
+          "label": "Labels · Color",
+          "description": "Text color of the region labels. Leave blank for automatic black/white contrast against each region's fill.",
+          "fieldType": "string",
+          "defaultValue": "#374151"
         },
         {
           "name": "labelFontSize",
@@ -591,6 +619,20 @@
           "description": "Tooltip font size, in pixels.",
           "fieldType": "number",
           "defaultValue": 12
+        },
+        {
+          "name": "dateFormat",
+          "label": "Tooltip · Date format",
+          "description": "d3-time-format spec for the {date} token in tooltips (e.g. %b %-d, %Y).",
+          "fieldType": "string",
+          "defaultValue": "%b %-d, %Y"
+        },
+        {
+          "name": "showCrosshair",
+          "label": "Tooltip · Crosshair guide",
+          "description": "Draw a vertical guide line at the hovered x position.",
+          "fieldType": "boolean",
+          "defaultValue": true
         }
       ],
       "actions": [
@@ -599,8 +641,16 @@
           "label": "Chart clicked",
           "description": "Fired when the user clicks anywhere on the chart (not on a specific point).",
           "payload": [
-            { "name": "seriesCount", "label": "Number of series", "description": "How many series are currently rendered." },
-            { "name": "pointCount", "label": "Number of points", "description": "How many points are rendered across all series." }
+            {
+              "name": "seriesCount",
+              "label": "Number of series",
+              "description": "How many series are currently rendered."
+            },
+            {
+              "name": "pointCount",
+              "label": "Number of points",
+              "description": "How many points are rendered across all series."
+            }
           ]
         },
         {
@@ -608,13 +658,41 @@
           "label": "Point clicked",
           "description": "Fired when the user clicks an individual data point. Use to drill into details for that point.",
           "payload": [
-            { "name": "seriesName", "label": "Series name", "description": "Name of the series the point belongs to." },
-            { "name": "label", "label": "Point label", "description": "The label/identity of the point." },
-            { "name": "x", "label": "X value", "description": "The numeric (or date) x value of the point." },
-            { "name": "y", "label": "Y value", "description": "The numeric y value of the point." },
-            { "name": "r", "label": "R value", "description": "The bubble radius value of the point (if any)." },
-            { "name": "seriesIndex", "label": "Series index", "description": "Zero-based index of the series." },
-            { "name": "pointIndex", "label": "Point index", "description": "Zero-based index of the point within its series." }
+            {
+              "name": "seriesName",
+              "label": "Series name",
+              "description": "Name of the series the point belongs to."
+            },
+            {
+              "name": "label",
+              "label": "Point label",
+              "description": "The label/identity of the point."
+            },
+            {
+              "name": "x",
+              "label": "X value",
+              "description": "The numeric (or date) x value of the point."
+            },
+            {
+              "name": "y",
+              "label": "Y value",
+              "description": "The numeric y value of the point."
+            },
+            {
+              "name": "r",
+              "label": "R value",
+              "description": "The bubble radius value of the point (if any)."
+            },
+            {
+              "name": "seriesIndex",
+              "label": "Series index",
+              "description": "Zero-based index of the series."
+            },
+            {
+              "name": "pointIndex",
+              "label": "Point index",
+              "description": "Zero-based index of the point within its series."
+            }
           ]
         },
         {
@@ -622,14 +700,30 @@
           "label": "Point hovered",
           "description": "Fired when the user hovers a data point. Useful for syncing external tooltips or details panels.",
           "payload": [
-            { "name": "seriesName", "label": "Series name", "description": "Name of the series the point belongs to." },
-            { "name": "label", "label": "Point label", "description": "The label/identity of the point." },
-            { "name": "x", "label": "X value", "description": "The x value of the point." },
-            { "name": "y", "label": "Y value", "description": "The y value of the point." }
+            {
+              "name": "seriesName",
+              "label": "Series name",
+              "description": "Name of the series the point belongs to."
+            },
+            {
+              "name": "label",
+              "label": "Point label",
+              "description": "The label/identity of the point."
+            },
+            {
+              "name": "x",
+              "label": "X value",
+              "description": "The x value of the point."
+            },
+            {
+              "name": "y",
+              "label": "Y value",
+              "description": "The y value of the point."
+            }
           ]
         }
       ]
     }
   },
-  "scopeName": "x_1295779_scat_0"
+  "scopeName": "x_2114311_scat_0"
 }
